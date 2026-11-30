@@ -1,0 +1,35 @@
+
+/* V3 — AeroReturn industrial product launch */
+.hero.hero-v3{background:#071721;min-height:calc(100svh - 74px)}
+.hero-v3 .hero-bg{opacity:.28;background-position:70% center}
+.hero-v3:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 76% 43%,#38637566,transparent 48%),linear-gradient(90deg,#071721 0%,#0a202b99 48%,transparent 80%);z-index:0;pointer-events:none}
+.hero-v3 .hero-content{pointer-events:none}.hero-v3 .hero-copy{max-width:54%;pointer-events:auto}
+.hero-v3 h1{font-size:clamp(52px,5.65vw,98px);letter-spacing:-.065em}
+.hero-v3 .hero-copy .lead{max-width:440px}
+.hero-v3>.station-wrap{width:49%;right:1%;bottom:9%;max-width:850px}
+.ar3d-view{position:relative;isolation:isolate}
+.ar3d-view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .7s;touch-action:pan-y;cursor:grab}
+.ar3d-view>canvas:active{cursor:grabbing}.ar3d-view.ar3d-ready>canvas{opacity:1}
+.ar3d-view.ar3d-ready>.station-svg{opacity:0;pointer-events:none}
+.ar3d-view>.station-svg{transition:opacity .5s}
+.hero-v3>.ar3d-view{height:78%;z-index:1;filter:none}
+.hero-v3>.ar3d-view>.station-svg{height:100%;object-fit:contain}
+.hero-v3 .hero-bottom{color:#a4bcc4}
+.ar3d-label{position:absolute;bottom:0;right:5%;z-index:2;color:#c1d5da;font-size:10px;letter-spacing:.13em;text-transform:uppercase;pointer-events:none}
+.ar3d-label:before{content:"";display:inline-block;background:#72ded0;width:6px;height:6px;border-radius:50%;margin-right:8px}
+.hero-v3 .hero-copy:after{content:"AR / 01  —  STATION MODULAIRE";font-size:10px;letter-spacing:.2em;color:#b1c9d0;display:block;margin-top:32px}
+.hero-v3 .hero-bottom span:last-child{animation:ar3-hint 2.2s ease-in-out infinite}
+@keyframes ar3-hint{50%{transform:translateY(4px)}}
+.ar3d-view.ar3d-ready{transform:none!important;filter:none!important;will-change:auto}
+.ar-story-visual .ar3d-view{min-height:300px}
+.ar-story-visual .ar3d-view>.station-svg{width:100%}
+.ar3d-view .ar3d-label{bottom:-14px}
+.hero-v3 .ar3d-label{bottom:0}
+.ar3d-controls{display:flex;gap:8px;justify-content:center;margin:16px 0 0}
+.ar3d-controls button{background:transparent;color:inherit;border:1px solid #849ba2;padding:8px 13px;font-size:12px}
+.ar3d-controls button[aria-pressed=true]{background:#72ded0;color:#102d43;border-color:#72ded0}
+.motion .hero-v3 .hero-copy .enter{animation-duration:1.25s}
+@media(max-width:1000px){.hero-v3 .hero-copy{max-width:60%}}
+@media(max-width:760px){.hero.hero-v3{min-height:850px}.hero-v3 .hero-copy{max-width:100%}.hero-v3 h1{font-size:clamp(46px,10vw,68px)}.hero-v3 .hero-content{padding:55px 0 350px}.hero-v3>.ar3d-view{height:39%;width:96%;right:2%;bottom:9%}.hero-v3 .hero-copy:after{display:none}.ar-story-visual .ar3d-view{min-height:220px}}
+@media(prefers-reduced-motion:reduce){.hero-v3 .hero-bottom span:last-child{animation:none}.ar3d-view canvas{transition:none}}
+@media print{.ar3d-view canvas,.ar3d-label,.ar3d-controls{display:none!important}.ar3d-view>.station-svg{opacity:1!important}}
