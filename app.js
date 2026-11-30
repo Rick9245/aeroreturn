@@ -76,3 +76,52 @@ if(page==='contact')$('#contact-form').onsubmit=e=>{e.preventDefault();$('#conta
 if(page==='pitch'){if(!pitchStart)pitchStart=Date.now();pitchDemo=false;renderPitch();tick();pitchTimer=setInterval(tick,1000);$('#pitch-prev').onclick=()=>{if(pitchIndex>0)pitchIndex--;renderPitch()};$('#pitch-next').onclick=()=>{if(pitchIndex<8)pitchIndex++;renderPitch()};$('#pitch-note-toggle').onclick=()=>{pitchNotes=!pitchNotes;renderPitch()};$('#pitch-motion').onclick=()=>{pitchMotion=!pitchMotion;renderPitch()};$('#pitch-reset').onclick=()=>{pitchIndex=0;pitchStart=Date.now();tick();renderPitch()};$('#pitch-full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#pitch').requestFullscreen()}catch{$('#pitch-full').textContent='Plein écran indisponible'}}}
 }
 $('.skip').onclick=e=>{e.preventDefault();$('#main').focus();$('#main').scrollIntoView()};$('.menu').onclick=()=>{let open=$('nav').classList.toggle('open');$('.menu').setAttribute('aria-expanded',String(open))};window.addEventListener('hashchange',route);window.addEventListener('keydown',e=>{if(!$('#pitch')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();$('#pitch-next').click()}if(e.key==='ArrowLeft'){e.preventDefault();$('#pitch-prev').click()}});let ticking=false;window.addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{let b=$('.hero-bg');if(b&&!matchMedia('(prefers-reduced-motion: reduce)').matches)b.style.transform=`translateY(${Math.min(window.scrollY,900)*.12}px) scale(1.04)`;ticking=false})},{passive:true});route();
+
+
+/* Motion V2 — progressive enhancement; existing route and business logic unchanged. */
+(()=>{
+ const media=matchMedia('(max-width: 760px), (prefers-reduced-motion: reduce)');
+ const chapters=[
+ ['01 / La station','Un design pensé pour le retour.','Une architecture modulaire pour adapter la capacité à chaque terminal.'],
+ ['02 / Identification','Un dépôt. Une référence.','Le personnel habilité associe le dépôt au voyageur. Une authentification distincte reste indispensable.'],
+ ['03 / Restitution','L’autonomie, sous conditions.','Une expérience de retrait sans guichet pour les objets et les situations autorisés.'],
+ ['04 / Supervision','Une vision de chaque opération.','AeroReturn Pro centralise les informations de suivi, les alertes et la traçabilité.']
+ ];
+ const progress=document.createElement('div');progress.className='ar-progress';progress.setAttribute('aria-hidden','true');document.body.append(progress);
+ let storyNode=null,step=-1,raf=0,observer2=null;
+ function setup(){
+  const main=document.getElementById('main');
+  if(observer2)observer2.disconnect();
+  storyNode=null;step=-1;
+  if(main.querySelector('.hero')&&!main.querySelector('.ar-story')){
+   const section=document.createElement('section');section.className='ar-story';section.dataset.step='0';section.setAttribute('aria-label','Découverte du produit');
+   section.innerHTML='<div class="ar-story-sticky"><div class="ar-story-copy"><p class="ar-story-kicker"></p><div class="ar-story-text"><h2></h2><p class="lead"></p></div><div class="ar-story-steps" aria-hidden="true">'+chapters.map(()=>'<i></i>').join('')+'</div><a class="button light" href="#solution">Explorer la solution <span aria-hidden="true">↗</span></a><div class="ar-story-static">'+chapters.slice(1).map(c=>'<article><h3>'+c[1]+'</h3><p>'+c[2]+'</p></article>').join('')+'</div></div><div class="ar-story-visual">'+station()+'<i class="ar-scan" aria-hidden="true"></i><span class="ar-story-label">AR / CONCEPT INDUSTRIEL — RENDU 2D</span></div></div>';
+   const hero=main.querySelector('.hero');hero.after(section);storyNode=section;setStep(0);
+  }
+  if(!media.matches&&'IntersectionObserver'in window){
+   observer2=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){const el=e.target;[...el.children].forEach((child,i)=>{child.style.setProperty('--ar-delay',Math.min(i,5)*90+'ms');child.classList.add('ar-item')});observer2.unobserve(el)}}),{threshold:.12});
+   main.querySelectorAll('.feature-list,.section .grid2,.section .grid3').forEach(el=>observer2.observe(el));
+  }
+  schedule();
+ }
+ function setStep(i){
+  if(!storyNode||step===i)return;step=i;storyNode.dataset.step=String(i);
+  const c=chapters[i], copy=storyNode.querySelector('.ar-story-text');
+  storyNode.querySelector('.ar-story-kicker').textContent=c[0];copy.querySelector('h2').textContent=c[1];copy.querySelector('p').textContent=c[2];
+  copy.classList.remove('ar-change');void copy.offsetWidth;copy.classList.add('ar-change');
+  storyNode.querySelectorAll('.ar-story-steps i').forEach((el,j)=>el.classList.toggle('active',i===j));
+ }
+ function frame(){
+  raf=0;const max=document.documentElement.scrollHeight-innerHeight;
+  progress.style.setProperty('--ar-progress',max>0?String(Math.min(1,Math.max(0,scrollY/max))):'0');
+  if(!storyNode)return;
+  if(media.matches){setStep(0);return}
+  const rect=storyNode.getBoundingClientRect(), travel=Math.max(1,rect.height-storyNode.firstElementChild.offsetHeight);
+  const p=Math.max(0,Math.min(.9999,(74-rect.top)/travel)), i=Math.min(3,Math.floor(p*4));setStep(i);
+  const v=storyNode.querySelector('.ar-story-visual');
+  v.style.setProperty('--ar-turn',(-12+24*p)+'deg');v.style.setProperty('--ar-scale',String(1+.15*Math.sin(p*Math.PI)));v.style.setProperty('--ar-y',(-12*Math.sin(p*Math.PI))+'px');
+ }
+ function schedule(){if(!raf)raf=requestAnimationFrame(frame)}
+ window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});media.addEventListener?.('change',schedule);
+ window.addEventListener('hashchange',setup);setup();
+})();
